@@ -1,5 +1,7 @@
 # Proyecto Diseño de Algoritmos
 
+Aun no editar nada, falta poner todas las carpetas... a menos que se haga make folders y se vaya subiendo todo
+
 ## Integrantes
 - Matias Agustinos
 - Oscar Cifuentes
