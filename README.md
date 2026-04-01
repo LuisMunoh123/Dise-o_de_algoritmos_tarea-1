@@ -1,4 +1,4 @@
-# Proyecto Diseño de Algoritmos
+# Tarea 1 - Diseño de Algoritmos
 
 Aun no editar nada, falta poner todas las carpetas... a menos que se haga make folders y se vaya subiendo todo
 
@@ -8,8 +8,7 @@ Aun no editar nada, falta poner todas las carpetas... a menos que se haga make f
 - Luis Muñoz
 
 ## Descripción
-Este proyecto implementa algoritmos de búsqueda y ordenamiento,
-analizando su rendimiento y complejidad.
+Esta tarea implementa algoritmos de búsqueda y ordenamiento, analizando su rendimiento y complejidad.
 
 ## Estructura
 src: código fuente principal  
