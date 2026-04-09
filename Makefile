@@ -1,51 +1,30 @@
-CC=gcc 
-EXEC=program.out
-EXECDB=programdb.out
-GRUPO=G1
-NTAR=2
+# Variables del compilador
+CC = gcc
+CFLAGS = -Wall -Wextra -std=c11 -Iincs
 
-SRC_DIR=src
-SRCDB_DIR=srcdb
-OBJ_DIR=obj
-SRC_FILES=$(wildcard $(SRC_DIR)/*.c)
-SRCDB_FILES=$(wildcard $(SRCDB_DIR)/*.c)
-OBJ_FILES=$(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC_FILES))
-OBJDB_FILES=$(patsubst $(SRCDB_DIR)/%.c,$(OBJ_DIR)/%_srcdb.o,$(SRCDB_FILES))
-INCLUDE=-I./incs/
-LIBS=
-LIBS= -lm
+# Archivos listados explícitamente (a prueba de fallos en Windows)
+OBJS = obj/main.o obj/deportista.o obj/sort.o obj/search.o obj/utils.o
+EXEC = build/proyecto1.exe
 
-CFLAGS=-Wall -Wextra -Wpedantic -O3
-LDFLAGS= -Wall -lm
+# Regla por defecto
+all: prepare $(EXEC)
 
-all: $(OBJDB_FILES) $(OBJ_FILES)
-	$(CC) $(CFLAGS) -o build/$(EXEC) $(OBJ_FILES) $(INCLUDE) $(LIBS) $(LDFLAGS)
+# Compilar el ejecutable final
+$(EXEC): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS)
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
-	$(CC) $(CFLAGS) -c -o $@ $^ $(INCLUDE)
+# Compilar cada .c en su .o correspondiente
+obj/%.o: src/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OBJ_DIR)/%_srcdb.o: $(SRCDB_DIR)/%.c
-	$(CC) $(CFLAGS) -c -o $@ $^ $(INCLUDE)
+# Regla para asegurar que las carpetas existen en Windows
+prepare:
+	-mkdir obj build db plots docs 2> NUL
 
-build/$(EXECDB): $(OBJDB_FILES)
-	$(CC) $(CFLAGS) -o build/$(EXECDB) $(OBJDB_FILES) $(INCLUDE) $(LIBS) $(LDFLAGS)
+# Regla para compilar y ejecutar
+run: all
+	$(EXEC)
 
-.PHONY: clean folders send
-
+# Limpiar archivos compilados
 clean:
-	rm -f $(OBJ_FILES) $(OBJDB_FILES)
-	rm -f build/$(EXEC) build/$(EXECDB)
-
-folders:
-	mkdir -p src srcdb obj incs build docs db
-	mkdir -p plots/binarysearch plots/bubblesort plots/comparatives plots/insertionsort plots/sequentialsearch plots/selectionsort
-
-send:
-	tar czf $(GRUPO)-$(NTAR).tgz --transform 's,^,$(GRUPO)-$(NTAR)/,' Makefile src srcdb incs docs
-
-run: build/$(EXEC)
-	./build/$(EXEC)
-
-run-db: build/$(EXECDB)
-	./build/$(EXECDB)
-
+	-del /Q obj\*.o build\*.exe 2> NUL
