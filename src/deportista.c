@@ -61,3 +61,34 @@ void exportar_a_csv(Deportista *arreglo, int n, const char *filename) {
     fclose(file);
     printf("--> Datos exportados exitosamente a %s\n", filename);
 }
+
+int cargar_desde_csv(Deportista *arreglo, int max_n, const char *filename) {
+    FILE *file = fopen(filename, "r");
+    if (!file) {
+        printf("Error: No se pudo abrir el archivo %s\n", filename);
+        return 0;
+    }
+
+    char linea[256];
+    int contador = 0;
+
+    // Leer y descartar la primera línea (la cabecera: ID,Nombre,Equipo...)
+    fgets(linea, sizeof(linea), file);
+
+    // Leer el archivo línea por línea hasta el final o hasta llegar a max_n
+    while (fgets(linea, sizeof(linea), file) && contador < max_n) {
+        // Parsear los datos separados por comas
+        // %[^,] significa "lee todo hasta encontrar una coma"
+        sscanf(linea, "%d,%[^,],%[^,],%f,%d",
+               &arreglo[contador].id,
+               arreglo[contador].nombre,
+               arreglo[contador].equipo,
+               &arreglo[contador].puntaje,
+               &arreglo[contador].competencias);
+        contador++;
+    }
+
+    fclose(file);
+    printf("--> Se cargaron %d deportistas desde %s a la memoria.\n", contador, filename);
+    return contador;
+}

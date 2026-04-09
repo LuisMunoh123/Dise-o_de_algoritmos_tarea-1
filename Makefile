@@ -2,8 +2,8 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c11 -Iincs
 
-# Archivos listados explícitamente (a prueba de fallos en Windows)
-OBJS = obj/main.o obj/deportista.o obj/sort.o obj/search.o obj/utils.o
+# ¡AQUI ESTA LA MAGIA! Listamos todos los objetos que necesitamos unir
+OBJS = obj/main.o obj/deportista.o obj/sort.o
 EXEC = build/proyecto1.exe
 
 # Regla por defecto
