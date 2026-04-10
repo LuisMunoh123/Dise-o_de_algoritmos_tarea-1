@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../incs/deportista.h"
+#include "deportista.h"
 
 // Arreglo de equipos para seleccionar aleatoriamente
 const char *EQUIPOS[] = {"RedBull", "Ferrari", "Mercedes", "McLaren", "Alpine", "AstonMartin", "Williams"};

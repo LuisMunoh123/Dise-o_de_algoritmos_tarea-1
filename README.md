@@ -1,6 +1,8 @@
 # Tarea 1 - Diseño de Algoritmos
 
 Aun no editar nada, falta poner todas las carpetas... a menos que se haga make folders y se vaya subiendo todo
+Al final de todo hay que documentar todo.
+Hacer PPT e Informe.
 
 ## Integrantes
 - Matias Agustinos
