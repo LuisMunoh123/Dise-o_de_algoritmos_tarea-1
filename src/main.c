@@ -8,14 +8,18 @@
 
 void mostrar_primeros(Deportista *arreglo, int n, const char *titulo) {
     printf("\n%s\n", titulo);
-    for (int i = 0; i < 5 && i < n; i++) {
-        printf("id: %d | nombre: %s | equipo: %s | puntaje: %.2f | competencias: %d\n",
+    printf("+-------+--------------+--------------+--------+-------+\n");
+    printf("| %5s | %-12s | %-12s | %-6s | %5s |\n", "ID", "Nombre", "Equipo", "Ptj.", "Comp.");
+    printf("+-------+--------------+--------------+--------+-------+\n");
+    for (int i = 0; i < 20 && i < n; i++) {
+        printf("| %5d | %-12s | %-12s | %6.2f | %5d |\n",
                arreglo[i].id,
                arreglo[i].nombre,
                arreglo[i].equipo,
                arreglo[i].puntaje,
                arreglo[i].competencias);
     }
+    printf("+-------+--------------+--------------+--------+-------+\n");
 }
 
 void limpiar_buffer(void) {
@@ -27,13 +31,13 @@ void limpiar_buffer(void) {
 CampoOrden pedir_campo_orden(void) {
     int opcion_campo;
 
-    printf("\npor que campo quieres ordenar?\n");
-    printf("1. id\n");
-    printf("2. nombre\n");
-    printf("3. equipo\n");
-    printf("4. puntaje\n");
-    printf("5. competencias\n");
-    printf("elige una opcion: ");
+    printf("\n-- Ordenar por campo --\n");
+    printf("  1. ID\n");
+    printf("  2. Nombre\n");
+    printf("  3. Equipo\n");
+    printf("  4. Puntaje\n");
+    printf("  5. Competencias\n");
+    printf("Elige una opcion: ");
 
     if (scanf("%d", &opcion_campo) != 1) {
         limpiar_buffer();
@@ -318,24 +322,33 @@ int main() {
     generar_base_y_guardar(temp_deportistas, n_actual, archivo_db);
 
     do {
-        printf("\n===== menu principal =====\n");
-        printf("cantidad actual de deportistas: %d\n", n_actual);
-        printf("1. probar bubble sort\n");
-        printf("2. probar insertion sort\n");
-        printf("3. probar selection sort\n");
-        printf("4. probar cocktail shaker sort\n");
-        printf("5. mostrar primeros 5 desordenados\n");
-        printf("6. buscar por id con busqueda secuencial\n");
-        printf("7. buscar por id con busqueda binaria iterativa\n");
-        printf("8. mostrar ranking top n por puntaje\n");
-        printf("9. exportar benchmark de ordenamientos\n");
-        printf("10. exportar benchmark de busquedas\n");
-        printf("11. generar nueva base con cantidad elegida\n");
-        printf("0. salir\n");
-        printf("elige una opcion: ");
+        printf("\n========================================\n");
+        printf("           MENU PRINCIPAL\n");
+        printf("========================================\n");
+        printf(" Deportistas en base: %d\n\n", n_actual);
+        printf("  -- Ordenamiento --\n");
+        printf("   1. Ordenar con Bubble Sort\n");
+        printf("   2. Ordenar con Insertion Sort\n");
+        printf("   3. Ordenar con Selection Sort\n");
+        printf("   4. Ordenar con Cocktail Shaker Sort\n\n");
+        printf("  -- Visualizacion --\n");
+        printf("   5. Listar deportistas (desordenados)\n\n");
+        printf("  -- Busqueda por ID --\n");
+        printf("   6. Busqueda Secuencial\n");
+        printf("   7. Busqueda Binaria Iterativa\n\n");
+        printf("  -- Ranking --\n");
+        printf("   8. Ver Top N por puntaje\n\n");
+        printf("  -- Benchmarks --\n");
+        printf("   9. Ejecutar benchmark de ordenamientos\n");
+        printf("  10. Ejecutar benchmark de busquedas\n\n");
+        printf("  -- Datos --\n");
+        printf("  11. Generar nueva base de datos\n\n");
+        printf("   0. Salir\n");
+        printf("========================================\n");
+        printf("Elige una opcion: ");
 
         if (scanf("%d", &opcion) != 1) {
-            printf("entrada invalida\n");
+            printf("Entrada invalida.\n");
             limpiar_buffer();
             opcion = -1;
             continue;
@@ -352,15 +365,15 @@ int main() {
         }
 
         if (opcion == 11) {
-            printf("\ncuantos deportistas quieres generar: ");
+            printf("\nCuantos deportistas quieres generar: ");
             if (scanf("%d", &nuevo_n) != 1) {
-                printf("valor invalido\n");
+                printf("Valor invalido.\n");
                 limpiar_buffer();
                 continue;
             }
 
             if (nuevo_n <= 0) {
-                printf("la cantidad debe ser mayor que 0\n");
+                printf("La cantidad debe ser mayor que 0.\n");
                 continue;
             }
 
@@ -369,13 +382,13 @@ int main() {
                     &mis_deportistas,
                     &copia_deportistas,
                     nuevo_n)) {
-                printf("no se pudo redimensionar la memoria\n");
+                printf("No se pudo redimensionar la memoria.\n");
                 continue;
             }
 
             n_actual = nuevo_n;
             generar_base_y_guardar(temp_deportistas, n_actual, archivo_db);
-            printf("\nbase regenerada correctamente con %d deportistas\n", n_actual);
+            printf("\nBase regenerada correctamente con %d deportistas.\n", n_actual);
             continue;
         }
 
@@ -383,12 +396,12 @@ int main() {
             int total_cargados = cargar_desde_csv(mis_deportistas, n_actual, archivo_db);
 
             if (total_cargados <= 0) {
-                printf("no se pudieron cargar los datos\n");
+                printf("No se pudieron cargar los datos.\n");
                 continue;
             }
 
             if (opcion == 5) {
-                mostrar_primeros(mis_deportistas, total_cargados, "[desordenados]");
+                mostrar_primeros(mis_deportistas, total_cargados, "Lista actual (desordenada):");
                 continue;
             }
 
@@ -396,42 +409,42 @@ int main() {
                 campo = pedir_campo_orden();
 
                 if (campo == 0) {
-                    printf("campo invalido\n");
+                    printf("Campo invalido.\n");
                     continue;
                 }
 
-                mostrar_primeros(mis_deportistas, total_cargados, "[antes de ordenar]");
+                mostrar_primeros(mis_deportistas, total_cargados, "Antes de ordenar:");
 
                 switch (opcion) {
                     case 1:
-                        printf("\nordenando con bubble sort optimizado por %s...\n", nombre_campo(campo));
+                        printf("\nOrdenando con Bubble Sort por %s...\n", nombre_campo(campo));
                         bubble_sort(mis_deportistas, total_cargados, campo);
                         break;
 
                     case 2:
-                        printf("\nordenando con insertion sort por %s...\n", nombre_campo(campo));
+                        printf("\nOrdenando con Insertion Sort por %s...\n", nombre_campo(campo));
                         insertion_sort(mis_deportistas, total_cargados, campo);
                         break;
 
                     case 3:
-                        printf("\nordenando con selection sort optimizado por %s...\n", nombre_campo(campo));
+                        printf("\nOrdenando con Selection Sort por %s...\n", nombre_campo(campo));
                         selection_sort(mis_deportistas, total_cargados, campo);
                         break;
 
                     case 4:
-                        printf("\nordenando con cocktail shaker sort por %s...\n", nombre_campo(campo));
+                        printf("\nOrdenando con Cocktail Shaker Sort por %s...\n", nombre_campo(campo));
                         cocktail_shaker_sort(mis_deportistas, total_cargados, campo);
                         break;
                 }
 
-                mostrar_primeros(mis_deportistas, total_cargados, "[despues de ordenar]");
+                mostrar_primeros(mis_deportistas, total_cargados, "Resultado del ordenamiento:");
                 continue;
             }
 
             if (opcion == 6) {
-                printf("\ningresa el id a buscar: ");
+                printf("\nIngresa el ID a buscar: ");
                 if (scanf("%d", &id_buscado) != 1) {
-                    printf("id invalido\n");
+                    printf("ID invalido.\n");
                     limpiar_buffer();
                     continue;
                 }
@@ -440,10 +453,14 @@ int main() {
                     int posicion = busqueda_secuencial_por_id(mis_deportistas, total_cargados, id_buscado);
 
                     if (posicion == -1) {
-                        printf("\nno se encontro un deportista con id %d\n", id_buscado);
+                        printf("\nNo se encontro un deportista con ID %d.\n", id_buscado);
                     } else {
-                        printf("\ndeportista encontrado:\n");
+                        printf("\nDeportista encontrado:\n");
+                        printf("+-------+--------------+--------------+--------+-------+\n");
+                        printf("| %5s | %-12s | %-12s | %-6s | %5s |\n", "ID", "Nombre", "Equipo", "Ptj.", "Comp.");
+                        printf("+-------+--------------+--------------+--------+-------+\n");
                         mostrar_deportista(&mis_deportistas[posicion]);
+                        printf("+-------+--------------+--------------+--------+-------+\n");
                     }
                 }
 
@@ -451,9 +468,9 @@ int main() {
             }
 
             if (opcion == 7) {
-                printf("\ningresa el id a buscar: ");
+                printf("\nIngresa el ID a buscar: ");
                 if (scanf("%d", &id_buscado) != 1) {
-                    printf("id invalido\n");
+                    printf("ID invalido.\n");
                     limpiar_buffer();
                     continue;
                 }
@@ -468,10 +485,14 @@ int main() {
                     );
 
                     if (posicion == -1) {
-                        printf("\nno se encontro un deportista con id %d\n", id_buscado);
+                        printf("\nNo se encontro un deportista con ID %d.\n", id_buscado);
                     } else {
-                        printf("\ndeportista encontrado:\n");
+                        printf("\nDeportista encontrado:\n");
+                        printf("+-------+--------------+--------------+--------+-------+\n");
+                        printf("| %5s | %-12s | %-12s | %-6s | %5s |\n", "ID", "Nombre", "Equipo", "Ptj.", "Comp.");
+                        printf("+-------+--------------+--------------+--------+-------+\n");
                         mostrar_deportista(&mis_deportistas[posicion]);
+                        printf("+-------+--------------+--------------+--------+-------+\n");
                     }
                 }
 
@@ -479,15 +500,15 @@ int main() {
             }
 
             if (opcion == 8) {
-                printf("\ncuantos deportistas quieres ver en el ranking: ");
+                printf("\nCuantos deportistas quieres ver en el ranking: ");
                 if (scanf("%d", &top_n) != 1) {
-                    printf("valor invalido\n");
+                    printf("Valor invalido.\n");
                     limpiar_buffer();
                     continue;
                 }
 
                 if (top_n <= 0) {
-                    printf("el valor debe ser mayor que 0\n");
+                    printf("El valor debe ser mayor que 0.\n");
                     continue;
                 }
 
@@ -498,7 +519,7 @@ int main() {
                 continue;
             }
         } else if (opcion != 0) {
-            printf("opcion invalida\n");
+            printf("Opcion invalida.\n");
         }
 
     } while (opcion != 0);

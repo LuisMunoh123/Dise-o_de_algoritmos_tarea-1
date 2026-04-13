@@ -6,7 +6,7 @@ void mostrar_deportista(const Deportista *d) {
         return;
     }
 
-    printf("ID: %d | Nombre: %s | Equipo: %s | Puntaje: %.2f | Competencias: %d\n",
+    printf("| %5d | %-12s | %-12s | %6.2f | %5d |\n",
            d->id, d->nombre, d->equipo, d->puntaje, d->competencias);
 }
 
@@ -16,9 +16,13 @@ void mostrar_deportistas(const Deportista *arreglo, int n) {
         return;
     }
 
+    printf("+-------+--------------+--------------+--------+-------+\n");
+    printf("| %5s | %-12s | %-12s | %-6s | %5s |\n", "ID", "Nombre", "Equipo", "Ptj.", "Comp.");
+    printf("+-------+--------------+--------------+--------+-------+\n");
     for (int i = 0; i < n; i++) {
         mostrar_deportista(&arreglo[i]);
     }
+    printf("+-------+--------------+--------------+--------+-------+\n");
 }
 
 void copiar_arreglo(Deportista *destino, const Deportista *origen, int n) {
@@ -55,9 +59,14 @@ void mostrar_top_n(Deportista *arreglo, int n, int top_n) {
         top_n = n;
     }
 
-    printf("\n===== TOP %d DEPORTISTAS =====\n", top_n);
+    printf("\n===== TOP %d DEPORTISTAS POR PUNTAJE =====\n", top_n);
+    printf("+------+-------+--------------+--------------+--------+-------+\n");
+    printf("| %4s | %5s | %-12s | %-12s | %-6s | %5s |\n",
+           "Pos.", "ID", "Nombre", "Equipo", "Ptj.", "Comp.");
+    printf("+------+-------+--------------+--------------+--------+-------+\n");
     for (int i = 0; i < top_n; i++) {
-        printf("#%d ", i + 1);
+        printf("| %4d ", i + 1);
         mostrar_deportista(&arreglo[i]);
     }
+    printf("+------+-------+--------------+--------------+--------+-------+\n");
 }
