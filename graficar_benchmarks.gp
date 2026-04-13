@@ -3,7 +3,7 @@ set key outside
 set grid
 set term pngcairo size 1200,800
 
-# ========= ordenamientos: mejor caso =========
+# ordenamientos: mejor caso
 set output "plots/ordenamientos_mejor.png"
 set title "benchmark de ordenamientos - mejor caso"
 set xlabel "tamano de entrada (n)"
@@ -15,7 +15,7 @@ plot \
 "< awk -F, 'NR>1 && $1==\"selection\" && $2==\"mejor\" {s[$3]+=$5; c[$3]++} END {for (n in s) print n \",\" s[n]/c[n]}' db/benchmark_ordenamientos.csv | sort -t, -k1,1n" using 1:2 with linespoints title "selection", \
 "< awk -F, 'NR>1 && $1==\"cocktail\" && $2==\"mejor\" {s[$3]+=$5; c[$3]++} END {for (n in s) print n \",\" s[n]/c[n]}' db/benchmark_ordenamientos.csv | sort -t, -k1,1n" using 1:2 with linespoints title "cocktail"
 
-# ========= ordenamientos: promedio =========
+# ordenamientos: promedio
 set output "plots/ordenamientos_promedio.png"
 set title "benchmark de ordenamientos - caso promedio"
 set xlabel "tamano de entrada (n)"
@@ -27,7 +27,7 @@ plot \
 "< awk -F, 'NR>1 && $1==\"selection\" && $2==\"promedio\" {s[$3]+=$5; c[$3]++} END {for (n in s) print n \",\" s[n]/c[n]}' db/benchmark_ordenamientos.csv | sort -t, -k1,1n" using 1:2 with linespoints title "selection", \
 "< awk -F, 'NR>1 && $1==\"cocktail\" && $2==\"promedio\" {s[$3]+=$5; c[$3]++} END {for (n in s) print n \",\" s[n]/c[n]}' db/benchmark_ordenamientos.csv | sort -t, -k1,1n" using 1:2 with linespoints title "cocktail"
 
-# ========= ordenamientos: peor caso =========
+# ordenamientos: peor caso
 set output "plots/ordenamientos_peor.png"
 set title "benchmark de ordenamientos - peor caso"
 set xlabel "tamano de entrada (n)"
@@ -39,7 +39,7 @@ plot \
 "< awk -F, 'NR>1 && $1==\"selection\" && $2==\"peor\" {s[$3]+=$5; c[$3]++} END {for (n in s) print n \",\" s[n]/c[n]}' db/benchmark_ordenamientos.csv | sort -t, -k1,1n" using 1:2 with linespoints title "selection", \
 "< awk -F, 'NR>1 && $1==\"cocktail\" && $2==\"peor\" {s[$3]+=$5; c[$3]++} END {for (n in s) print n \",\" s[n]/c[n]}' db/benchmark_ordenamientos.csv | sort -t, -k1,1n" using 1:2 with linespoints title "cocktail"
 
-# ========= busquedas =========
+# busquedas: peor caso
 set output "plots/busquedas_peor_caso.png"
 set title "benchmark de busquedas - peor caso"
 set xlabel "tamano de entrada (n)"
