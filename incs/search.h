@@ -3,14 +3,7 @@
 
 #include "deportista.h"
 
-/*
-    Para la búsqueda de datos
-*/
-
-// Búsqueda secuencial por ID
-int sequential_search_by_id(Deportista *arreglo, int n, int id_buscado);
-
-// Búsqueda binaria iterativa por ID
-int binary_search_by_id(Deportista *arreglo, int n, int id_buscado);
+int busqueda_secuencial_por_id(Deportista *arreglo, int n, int id_buscado);
+int busqueda_binaria_iterativa_por_id(Deportista *arreglo, int n, int id_buscado);
 
 #endif
