@@ -258,19 +258,54 @@ void ejecutar_benchmark_busquedas(const char *archivo_salida) {
     printf("\nbenchmark de busquedas exportado en: %s\n", archivo_salida);
 }
 
+int redimensionar_arreglos(
+    Deportista **temp_deportistas,
+    Deportista **mis_deportistas,
+    Deportista **copia_deportistas,
+    int nuevo_n
+) {
+    Deportista *nuevo_temp = malloc(nuevo_n * sizeof(Deportista));
+    Deportista *nuevo_mis = malloc(nuevo_n * sizeof(Deportista));
+    Deportista *nuevo_copia = malloc(nuevo_n * sizeof(Deportista));
+
+    if (nuevo_temp == NULL || nuevo_mis == NULL || nuevo_copia == NULL) {
+        free(nuevo_temp);
+        free(nuevo_mis);
+        free(nuevo_copia);
+        return 0;
+    }
+
+    free(*temp_deportistas);
+    free(*mis_deportistas);
+    free(*copia_deportistas);
+
+    *temp_deportistas = nuevo_temp;
+    *mis_deportistas = nuevo_mis;
+    *copia_deportistas = nuevo_copia;
+
+    return 1;
+}
+
+void generar_base_y_guardar(Deportista *temp_deportistas, int n, const char *archivo_db) {
+    generar_deportistas(temp_deportistas, n);
+    mezclar_fisher_yates(temp_deportistas, n);
+    exportar_a_csv(temp_deportistas, n, archivo_db);
+}
+
 int main() {
     srand(time(NULL));
 
-    int n = 50;
+    int n_actual = 50;
     int opcion;
     int id_buscado;
     int top_n;
+    int nuevo_n;
     const char *archivo_db = "db/deportistas.csv";
     CampoOrden campo;
 
-    Deportista *temp_deportistas = malloc(n * sizeof(Deportista));
-    Deportista *mis_deportistas = malloc(n * sizeof(Deportista));
-    Deportista *copia_deportistas = malloc(n * sizeof(Deportista));
+    Deportista *temp_deportistas = malloc(n_actual * sizeof(Deportista));
+    Deportista *mis_deportistas = malloc(n_actual * sizeof(Deportista));
+    Deportista *copia_deportistas = malloc(n_actual * sizeof(Deportista));
 
     if (temp_deportistas == NULL || mis_deportistas == NULL || copia_deportistas == NULL) {
         printf("error al reservar memoria\n");
@@ -280,22 +315,22 @@ int main() {
         return 1;
     }
 
-    generar_deportistas(temp_deportistas, n);
-    mezclar_fisher_yates(temp_deportistas, n);
-    exportar_a_csv(temp_deportistas, n, archivo_db);
+    generar_base_y_guardar(temp_deportistas, n_actual, archivo_db);
 
     do {
         printf("\n===== menu principal =====\n");
-        printf("1. bubble sort\n");
-        printf("2. insertion sort\n");
-        printf("3. selection sort\n");
-        printf("4. cocktail shaker sort\n");
+        printf("cantidad actual de deportistas: %d\n", n_actual);
+        printf("1. probar bubble sort\n");
+        printf("2. probar insertion sort\n");
+        printf("3. probar selection sort\n");
+        printf("4. probar cocktail shaker sort\n");
         printf("5. mostrar primeros 5 desordenados\n");
         printf("6. buscar por id con busqueda secuencial\n");
         printf("7. buscar por id con busqueda binaria iterativa\n");
         printf("8. mostrar ranking top n por puntaje\n");
         printf("9. exportar benchmark de ordenamientos\n");
         printf("10. exportar benchmark de busquedas\n");
+        printf("11. generar nueva base con cantidad elegida\n");
         printf("0. salir\n");
         printf("elige una opcion: ");
 
@@ -316,8 +351,36 @@ int main() {
             continue;
         }
 
+        if (opcion == 11) {
+            printf("\ncuantos deportistas quieres generar: ");
+            if (scanf("%d", &nuevo_n) != 1) {
+                printf("valor invalido\n");
+                limpiar_buffer();
+                continue;
+            }
+
+            if (nuevo_n <= 0) {
+                printf("la cantidad debe ser mayor que 0\n");
+                continue;
+            }
+
+            if (!redimensionar_arreglos(
+                    &temp_deportistas,
+                    &mis_deportistas,
+                    &copia_deportistas,
+                    nuevo_n)) {
+                printf("no se pudo redimensionar la memoria\n");
+                continue;
+            }
+
+            n_actual = nuevo_n;
+            generar_base_y_guardar(temp_deportistas, n_actual, archivo_db);
+            printf("\nbase regenerada correctamente con %d deportistas\n", n_actual);
+            continue;
+        }
+
         if (opcion >= 1 && opcion <= 8) {
-            int total_cargados = cargar_desde_csv(mis_deportistas, n, archivo_db);
+            int total_cargados = cargar_desde_csv(mis_deportistas, n_actual, archivo_db);
 
             if (total_cargados <= 0) {
                 printf("no se pudieron cargar los datos\n");
