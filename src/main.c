@@ -64,6 +64,200 @@ const char *nombre_campo(CampoOrden campo) {
     }
 }
 
+void invertir_arreglo(Deportista *arreglo, int n) {
+    int i = 0;
+    int j = n - 1;
+
+    while (i < j) {
+        Deportista temp = arreglo[i];
+        arreglo[i] = arreglo[j];
+        arreglo[j] = temp;
+        i++;
+        j--;
+    }
+}
+
+const char *nombre_algoritmo_sort(int algoritmo) {
+    switch (algoritmo) {
+        case 1:
+            return "bubble";
+        case 2:
+            return "insertion";
+        case 3:
+            return "selection";
+        case 4:
+            return "cocktail";
+        default:
+            return "desconocido";
+    }
+}
+
+const char *nombre_caso_ordenamiento(int caso) {
+    switch (caso) {
+        case 1:
+            return "mejor";
+        case 2:
+            return "promedio";
+        case 3:
+            return "peor";
+        default:
+            return "desconocido";
+    }
+}
+
+void preparar_caso_ordenamiento(Deportista *arreglo, int n, int caso) {
+    generar_deportistas(arreglo, n);
+
+    if (caso == 1) {
+        bubble_sort(arreglo, n, CAMPO_ID);
+    } else if (caso == 2) {
+        mezclar_fisher_yates(arreglo, n);
+    } else if (caso == 3) {
+        bubble_sort(arreglo, n, CAMPO_ID);
+        invertir_arreglo(arreglo, n);
+    }
+}
+
+double medir_tiempo_sort(Deportista *arreglo, int n, int algoritmo) {
+    clock_t inicio = clock();
+    clock_t fin;
+
+    switch (algoritmo) {
+        case 1:
+            bubble_sort(arreglo, n, CAMPO_ID);
+            break;
+        case 2:
+            insertion_sort(arreglo, n, CAMPO_ID);
+            break;
+        case 3:
+            selection_sort(arreglo, n, CAMPO_ID);
+            break;
+        case 4:
+            cocktail_shaker_sort(arreglo, n, CAMPO_ID);
+            break;
+    }
+
+    fin = clock();
+    return ((double)(fin - inicio) * 1000.0) / CLOCKS_PER_SEC;
+}
+
+double medir_tiempo_busqueda_secuencial(Deportista *arreglo, int n, int id_buscado) {
+    clock_t inicio = clock();
+    clock_t fin;
+
+    busqueda_secuencial_por_id(arreglo, n, id_buscado);
+
+    fin = clock();
+    return ((double)(fin - inicio) * 1000.0) / CLOCKS_PER_SEC;
+}
+
+double medir_tiempo_busqueda_binaria(Deportista *arreglo, int n, int id_buscado) {
+    clock_t inicio = clock();
+    clock_t fin;
+
+    busqueda_binaria_iterativa_por_id(arreglo, n, id_buscado);
+
+    fin = clock();
+    return ((double)(fin - inicio) * 1000.0) / CLOCKS_PER_SEC;
+}
+
+void ejecutar_benchmark_ordenamientos(const char *archivo_salida) {
+    int tamanos[] = {100, 500, 1000, 2000};
+    int cantidad_tamanos = 4;
+    int repeticiones = 5;
+
+    FILE *archivo = fopen(archivo_salida, "w");
+    if (archivo == NULL) {
+        printf("no se pudo crear %s\n", archivo_salida);
+        return;
+    }
+
+    fprintf(archivo, "algoritmo,caso,n,repeticion,tiempo_ms\n");
+
+    for (int t = 0; t < cantidad_tamanos; t++) {
+        int n = tamanos[t];
+        Deportista *base = malloc(n * sizeof(Deportista));
+        Deportista *copia = malloc(n * sizeof(Deportista));
+
+        if (base == NULL || copia == NULL) {
+            printf("error al reservar memoria para benchmark de ordenamientos\n");
+            free(base);
+            free(copia);
+            fclose(archivo);
+            return;
+        }
+
+        for (int caso = 1; caso <= 3; caso++) {
+            for (int rep = 1; rep <= repeticiones; rep++) {
+                preparar_caso_ordenamiento(base, n, caso);
+
+                for (int algoritmo = 1; algoritmo <= 4; algoritmo++) {
+                    copiar_arreglo(copia, base, n);
+                    double tiempo_ms = medir_tiempo_sort(copia, n, algoritmo);
+
+                    fprintf(archivo, "%s,%s,%d,%d,%.6f\n",
+                            nombre_algoritmo_sort(algoritmo),
+                            nombre_caso_ordenamiento(caso),
+                            n,
+                            rep,
+                            tiempo_ms);
+                }
+            }
+        }
+
+        free(base);
+        free(copia);
+    }
+
+    fclose(archivo);
+    printf("\nbenchmark de ordenamientos exportado en: %s\n", archivo_salida);
+}
+
+void ejecutar_benchmark_busquedas(const char *archivo_salida) {
+    int tamanos[] = {100, 1000, 5000, 10000};
+    int cantidad_tamanos = 4;
+    int repeticiones = 20;
+
+    FILE *archivo = fopen(archivo_salida, "w");
+    if (archivo == NULL) {
+        printf("no se pudo crear %s\n", archivo_salida);
+        return;
+    }
+
+    fprintf(archivo, "algoritmo,caso,n,repeticion,tiempo_ms\n");
+
+    for (int t = 0; t < cantidad_tamanos; t++) {
+        int n = tamanos[t];
+        int id_buscado = n + 1;
+
+        Deportista *arreglo = malloc(n * sizeof(Deportista));
+
+        if (arreglo == NULL) {
+            printf("error al reservar memoria para benchmark de busquedas\n");
+            fclose(archivo);
+            return;
+        }
+
+        for (int rep = 1; rep <= repeticiones; rep++) {
+            generar_deportistas(arreglo, n);
+            mezclar_fisher_yates(arreglo, n);
+
+            double tiempo_seq = medir_tiempo_busqueda_secuencial(arreglo, n, id_buscado);
+            fprintf(archivo, "secuencial,peor,%d,%d,%.6f\n", n, rep, tiempo_seq);
+
+            bubble_sort(arreglo, n, CAMPO_ID);
+
+            double tiempo_bin = medir_tiempo_busqueda_binaria(arreglo, n, id_buscado);
+            fprintf(archivo, "binaria_iterativa,peor,%d,%d,%.6f\n", n, rep, tiempo_bin);
+        }
+
+        free(arreglo);
+    }
+
+    fclose(archivo);
+    printf("\nbenchmark de busquedas exportado en: %s\n", archivo_salida);
+}
+
 int main() {
     srand(time(NULL));
 
@@ -92,14 +286,16 @@ int main() {
 
     do {
         printf("\n===== menu principal =====\n");
-        printf("1. probar bubble sort\n");
-        printf("2. probar insertion sort\n");
-        printf("3. probar selection sort\n");
-        printf("4. probar cocktail shaker sort\n");
+        printf("1. bubble sort\n");
+        printf("2. insertion sort\n");
+        printf("3. selection sort\n");
+        printf("4. cocktail shaker sort\n");
         printf("5. mostrar primeros 5 desordenados\n");
         printf("6. buscar por id con busqueda secuencial\n");
         printf("7. buscar por id con busqueda binaria iterativa\n");
         printf("8. mostrar ranking top n por puntaje\n");
+        printf("9. exportar benchmark de ordenamientos\n");
+        printf("10. exportar benchmark de busquedas\n");
         printf("0. salir\n");
         printf("elige una opcion: ");
 
@@ -107,6 +303,16 @@ int main() {
             printf("entrada invalida\n");
             limpiar_buffer();
             opcion = -1;
+            continue;
+        }
+
+        if (opcion == 9) {
+            ejecutar_benchmark_ordenamientos("db/benchmark_ordenamientos.csv");
+            continue;
+        }
+
+        if (opcion == 10) {
+            ejecutar_benchmark_busquedas("db/benchmark_busquedas.csv");
             continue;
         }
 
@@ -167,13 +373,15 @@ int main() {
                     continue;
                 }
 
-                int posicion = busqueda_secuencial_por_id(mis_deportistas, total_cargados, id_buscado);
+                {
+                    int posicion = busqueda_secuencial_por_id(mis_deportistas, total_cargados, id_buscado);
 
-                if (posicion == -1) {
-                    printf("\nno se encontro un deportista con id %d\n", id_buscado);
-                } else {
-                    printf("\ndeportista encontrado:\n");
-                    mostrar_deportista(&mis_deportistas[posicion]);
+                    if (posicion == -1) {
+                        printf("\nno se encontro un deportista con id %d\n", id_buscado);
+                    } else {
+                        printf("\ndeportista encontrado:\n");
+                        mostrar_deportista(&mis_deportistas[posicion]);
+                    }
                 }
 
                 continue;
@@ -189,17 +397,19 @@ int main() {
 
                 bubble_sort(mis_deportistas, total_cargados, CAMPO_ID);
 
-                int posicion = busqueda_binaria_iterativa_por_id(
-                    mis_deportistas,
-                    total_cargados,
-                    id_buscado
-                );
+                {
+                    int posicion = busqueda_binaria_iterativa_por_id(
+                        mis_deportistas,
+                        total_cargados,
+                        id_buscado
+                    );
 
-                if (posicion == -1) {
-                    printf("\nno se encontro un deportista con id %d\n", id_buscado);
-                } else {
-                    printf("\ndeportista encontrado:\n");
-                    mostrar_deportista(&mis_deportistas[posicion]);
+                    if (posicion == -1) {
+                        printf("\nno se encontro un deportista con id %d\n", id_buscado);
+                    } else {
+                        printf("\ndeportista encontrado:\n");
+                        mostrar_deportista(&mis_deportistas[posicion]);
+                    }
                 }
 
                 continue;
@@ -224,7 +434,6 @@ int main() {
 
                 continue;
             }
-
         } else if (opcion != 0) {
             printf("opcion invalida\n");
         }
