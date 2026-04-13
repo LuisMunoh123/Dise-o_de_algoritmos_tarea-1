@@ -24,6 +24,46 @@ void limpiar_buffer(void) {
     }
 }
 
+CampoOrden pedir_campo_orden(void) {
+    int opcion_campo;
+
+    printf("\npor que campo quieres ordenar?\n");
+    printf("1. id\n");
+    printf("2. nombre\n");
+    printf("3. equipo\n");
+    printf("4. puntaje\n");
+    printf("5. competencias\n");
+    printf("elige una opcion: ");
+
+    if (scanf("%d", &opcion_campo) != 1) {
+        limpiar_buffer();
+        return 0;
+    }
+
+    if (opcion_campo < 1 || opcion_campo > 5) {
+        return 0;
+    }
+
+    return (CampoOrden)opcion_campo;
+}
+
+const char *nombre_campo(CampoOrden campo) {
+    switch (campo) {
+        case CAMPO_ID:
+            return "id";
+        case CAMPO_NOMBRE:
+            return "nombre";
+        case CAMPO_EQUIPO:
+            return "equipo";
+        case CAMPO_PUNTAJE:
+            return "puntaje";
+        case CAMPO_COMPETENCIAS:
+            return "competencias";
+        default:
+            return "desconocido";
+    }
+}
+
 int main() {
     srand(time(NULL));
 
@@ -32,6 +72,7 @@ int main() {
     int id_buscado;
     int top_n;
     const char *archivo_db = "db/deportistas.csv";
+    CampoOrden campo;
 
     Deportista *temp_deportistas = malloc(n * sizeof(Deportista));
     Deportista *mis_deportistas = malloc(n * sizeof(Deportista));
@@ -83,27 +124,34 @@ int main() {
             }
 
             if (opcion >= 1 && opcion <= 4) {
+                campo = pedir_campo_orden();
+
+                if (campo == 0) {
+                    printf("campo invalido\n");
+                    continue;
+                }
+
                 mostrar_primeros(mis_deportistas, total_cargados, "[antes de ordenar]");
 
                 switch (opcion) {
                     case 1:
-                        printf("\nordenando con bubble sort optimizado...\n");
-                        bubble_sort(mis_deportistas, total_cargados);
+                        printf("\nordenando con bubble sort optimizado por %s...\n", nombre_campo(campo));
+                        bubble_sort(mis_deportistas, total_cargados, campo);
                         break;
 
                     case 2:
-                        printf("\nordenando con insertion sort...\n");
-                        insertion_sort(mis_deportistas, total_cargados);
+                        printf("\nordenando con insertion sort por %s...\n", nombre_campo(campo));
+                        insertion_sort(mis_deportistas, total_cargados, campo);
                         break;
 
                     case 3:
-                        printf("\nordenando con selection sort optimizado...\n");
-                        selection_sort(mis_deportistas, total_cargados);
+                        printf("\nordenando con selection sort optimizado por %s...\n", nombre_campo(campo));
+                        selection_sort(mis_deportistas, total_cargados, campo);
                         break;
 
                     case 4:
-                        printf("\nordenando con cocktail shaker sort...\n");
-                        cocktail_shaker_sort(mis_deportistas, total_cargados);
+                        printf("\nordenando con cocktail shaker sort por %s...\n", nombre_campo(campo));
+                        cocktail_shaker_sort(mis_deportistas, total_cargados, campo);
                         break;
                 }
 
@@ -139,9 +187,13 @@ int main() {
                     continue;
                 }
 
-                bubble_sort(mis_deportistas, total_cargados);
+                bubble_sort(mis_deportistas, total_cargados, CAMPO_ID);
 
-                int posicion = busqueda_binaria_iterativa_por_id(mis_deportistas, total_cargados, id_buscado);
+                int posicion = busqueda_binaria_iterativa_por_id(
+                    mis_deportistas,
+                    total_cargados,
+                    id_buscado
+                );
 
                 if (posicion == -1) {
                     printf("\nno se encontro un deportista con id %d\n", id_buscado);
