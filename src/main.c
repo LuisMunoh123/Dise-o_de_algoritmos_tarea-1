@@ -2,14 +2,14 @@
 #include <stdlib.h>
 #include <time.h>
 #include "deportista.h"
-#include "sort.h" // ¡Agregamos nuestro nuevo archivo de ordenamiento!
+#include "sort.h"
 
 int main() {
-    srand(time(NULL)); 
-    int N = 50; 
+    srand(time(NULL));
+    int N = 50;
     const char *archivo_db = "db/deportistas.csv";
 
-    // 1. Generar base de datos
+    // generar base de datos
     Deportista *temp_deportistas = malloc(N * sizeof(Deportista));
     if(temp_deportistas != NULL) {
         generar_deportistas(temp_deportistas, N);
@@ -18,7 +18,7 @@ int main() {
         free(temp_deportistas);
     }
 
-    // 2. Cargar datos
+    // cargar datos
     printf("\n--- LEYENDO BASE DE DATOS ---\n");
     Deportista *mis_deportistas = malloc(N * sizeof(Deportista));
     if (mis_deportistas == NULL) return 1;
@@ -30,11 +30,8 @@ int main() {
         printf("ID: %d | Nombre: %s\n", mis_deportistas[i].id, mis_deportistas[i].nombre);
     }
 
-    // ---------------------------------------------------------
-    // PASO 3: ¡Ordenar los datos! (Fase 2)
-    // ---------------------------------------------------------
-    printf("\n--- ORDENANDO CON BUBBLE SORT ---\n");
-    bubble_sort(mis_deportistas, total_cargados);
+    printf("\n--- ORDENANDO CON COCKTAIL SHAKER SORT ---\n");
+    cocktail_shaker_sort(mis_deportistas, total_cargados);
 
     printf("\n[ORDENADOS] Primeros 3 deportistas en memoria:\n");
     for(int i = 0; i < 3 && i < total_cargados; i++) {
@@ -42,6 +39,6 @@ int main() {
     }
 
     free(mis_deportistas);
-    printf("\n¡Prueba de Ordenamiento completada!\n");
+    printf("\nprueba de ordenamiento completada\n");
     return 0;
 }
