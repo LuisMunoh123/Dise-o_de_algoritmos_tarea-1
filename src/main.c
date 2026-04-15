@@ -166,9 +166,9 @@ double medir_tiempo_busqueda_binaria(Deportista *arreglo, int n, int id_buscado)
 }
 
 void ejecutar_benchmark_ordenamientos(const char *archivo_salida) {
-    int tamanos[] = {100, 500, 1000, 2000};
-    int cantidad_tamanos = 4;
-    int repeticiones = 5;
+    int tamanos[] = {1000, 3000, 5000, 7000,9000,11000,13000,15000,17000,19000};
+    int cantidad_tamanos = 10;
+    int repeticiones = 10;
 
     FILE *archivo = fopen(archivo_salida, "w");
     if (archivo == NULL) {
@@ -218,9 +218,9 @@ void ejecutar_benchmark_ordenamientos(const char *archivo_salida) {
 }
 
 void ejecutar_benchmark_busquedas(const char *archivo_salida) {
-    int tamanos[] = {100, 1000, 5000, 10000};
-    int cantidad_tamanos = 4;
-    int repeticiones = 20;
+    int tamanos[] = {1000, 3000, 5000, 7000,9000,11000,13000,15000,17000,19000};
+    int cantidad_tamanos = 10;
+    int repeticiones = 10;
 
     FILE *archivo = fopen(archivo_salida, "w");
     if (archivo == NULL) {
